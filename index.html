@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brawl Stars Clone</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 2px solid #ff4655;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo h1 {
+            color: #ff4655;
+            font-size: 28px;
+            margin-left: 10px;
+            text-shadow: 0 0 10px rgba(255, 70, 85, 0.5);
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: #ff4655;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+        
+        nav ul li {
+            margin-left: 25px;
+        }
+        
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+        
+        nav ul li a:hover {
+            color: #ff4655;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #0f3460;
+            border-radius: 50%;
+            margin-right: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ff4655;
+        }
+        
+        /* Main Content */
+        .main-content {
+            display: flex;
+            margin-top: 30px;
+            gap: 30px;
+        }
+        
+        .game-area {
+            flex: 2;
+            background: rgba(15, 52, 96, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-title {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #ffcc00;
+        }
+        
+        .game-canvas-container {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background: #0d1b2a;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 2px solid #ff4655;
+        }
+        
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .game-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .joystick-area {
+            width: 150px;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            position: relative;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .joystick {
+            width: 60px;
+            height: 60px;
+            background: #ff4655;
+            border-radius: 50%;
+            position: absolute;
+            top: 45px;
+            left: 45px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            border: 2px solid white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .action-btn {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.9);
+        }
+        
+        .attack-btn {
+            background: rgba(255, 70, 85, 0.3);
+            border: 2px solid #ff4655;
+        }
+        
+        .attack-btn:active {
+            background: rgba(255, 70, 85, 0.8);
+        }
+        
+        .super-btn {
+            background: rgba(255, 204, 0, 0.3);
+            border: 2px solid #ffcc00;
+        }
+        
+        .super-btn:active {
+            background: rgba(255, 204, 0, 0.8);
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .player-card {
+            background: rgba(15, 52, 96, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .player-card h2 {
+            color: #ffcc00;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .player-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .player-avatar {
+            width: 80px;
+            height: 80px;
+            background: #0f3460;
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #ff4655;
+            font-size: 24px;
+        }
+        
+        .player-stats {
+            flex: 1;
+        }
+        
+        .player-name {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .player-level {
+            color: #ffcc00;
+            margin-bottom: 5px;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin-top: 5px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: #ff4655;
+            width: 65%;
+        }
+        
+        .brawlers-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .brawler {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .brawler:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .brawler.selected {
+            border: 2px solid #ff4655;
+            background: rgba(255, 70, 85, 0.2);
+        }
+        
+        .brawler-icon {
+            width: 50px;
+            height: 50px;
+            background: #0f3460;
+            border-radius: 50%;
+            margin: 0 auto 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ff4655;
+        }
+        
+        .brawler-name {
+            font-size: 12px;
+        }
+        
+        .game-modes {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .game-mode {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+        
+        .game-mode:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.2);
+        }
+        
+        .game-mode.selected {
+            border: 2px solid #ffcc00;
+            background: rgba(255, 204, 0, 0.2);
+        }
+        
+        .mode-icon {
+            width: 40px;
+            height: 40px;
+            background: #0f3460;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #ffcc00;
+        }
+        
+        .mode-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .mode-desc {
+            font-size: 12px;
+            color: #cccccc;
+        }
+        
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cccccc;
+            font-size: 14px;
+        }
+        
+        /* Game Messages */
+        .game-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px 40px;
+            border-radius: 10px;
+            border: 2px solid #ff4655;
+            text-align: center;
+            z-index: 1000;
+            display: none;
+        }
+        
+        /* Responsive */
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .game-controls {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .action-buttons {
+                order: -1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">BS</div>
+                <h1>BRAWL STARS</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="showMessage('Главная страница')">Главная</a></li>
+                    <li><a href="#" onclick="showMessage('Раздел бравлеров')">Бравлеры</a></li>
+                    <li><a href="#" onclick="showMessage('Раздел событий')">События</a></li>
+                    <li><a href="#" onclick="showMessage('Магазин')">Магазин</a></li>
+                </ul>
+            </nav>
+            <div class="user-info">
+                <div class="user-avatar">LVL 25</div>
+                <div>
+                    <div class="player-name">Игрок</div>
+                    <div class="player-level">5000 трофеев</div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="game-area">
+                <h2 class="game-title">Выберите бравлера и начните игру!</h2>
+                <div class="game-canvas-container">
+                    <canvas id="gameCanvas"></canvas>
+                </div>
+                <div class="game-controls">
+                    <div class="joystick-area">
+                        <div class="joystick" id="joystick"></div>
+                    </div>
+                    <div class="action-buttons">
+                        <div class="action-btn attack-btn" id="attackBtn">АТАКА</div>
+                        <div class="action-btn super-btn" id="superBtn">СУПЕР</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="sidebar">
+                <div class="player-card">
+                    <h2>Ваш профиль</h2>
+                    <div class="player-info">
+                        <div class="player-avatar">BS</div>
+                        <div class="player-stats">
+                            <div class="player-name">Игрок123</div>
+                            <div class="player-level">Уровень 25</div>
+                            <div>Трофеи: 5000</div>
+                            <div class="progress-bar">
+                                <div class="progress"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="player-card">
+                    <h2>Ваши бравлеры</h2>
+                    <div class="brawlers-list">
+                        <div class="brawler selected" data-brawler="shelly">
+                            <div class="brawler-icon">Ш</div>
+                            <div class="brawler-name">Шелли</div>
+                        </div>
+                        <div class="brawler" data-brawler="colt">
+                            <div class="brawler-icon">К</div>
+                            <div class="brawler-name">Кольт</div>
+                        </div>
+                        <div class="brawler" data-brawler="nita">
+                            <div class="brawler-icon">Н</div>
+                            <div class="brawler-name">Нита</div>
+                        </div>
+                        <div class="brawler" data-brawler="bull">
+                            <div class="brawler-icon">Б</div>
+                            <div class="brawler-name">Булл</div>
+                        </div>
+                        <div class="brawler" data-brawler="jessie">
+                            <div class="brawler-icon">Д</div>
+                            <div class="brawler-name">Джесси</div>
+                        </div>
+                        <div class="brawler" data-brawler="brock">
+                            <div class="brawler-icon">Б</div>
+                            <div class="brawler-name">Брок</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="player-card">
+                    <h2>Режимы игры</h2>
+                    <div class="game-modes">
+                        <div class="game-mode selected" data-mode="brawl">
+                            <div class="mode-icon">⚔️</div>
+                            <div class="mode-name">Схватка</div>
+                            <div class="mode-desc">3 на 3</div>
+                        </div>
+                        <div class="game-mode" data-mode="siege">
+                            <div class="mode-icon">🏆</div>
+                            <div class="mode-name">Осада</div>
+                            <div class="mode-desc">Защита робота</div>
+                        </div>
+                        <div class="game-mode" data-mode="gem">
+                            <div class="mode-icon">💎</div>
+                            <div class="mode-name">Захват кристаллов</div>
+                            <div class="mode-desc">Соберите 10 кристаллов</div>
+                        </div>
+                        <div class="game-mode" data-mode="brawlball">
+                            <div class="mode-icon">🏈</div>
+                            <div class="mode-name">Броубол</div>
+                            <div class="mode-desc">Забейте гол</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Brawl Stars Clone - Фанатская версия для браузера | Не является официальным продуктом Supercell</p>
+        </footer>
+    </div>
+
+    <div class="game-message" id="gameMessage"></div>
+
+    <script>
+        // Основная логика игры
+        document.addEventListener('DOMContentLoaded', function() {
+            const canvas = document.getElementById('gameCanvas');
+            const ctx = canvas.getContext('2d');
+            const attackBtn = document.getElementById('attackBtn');
+            const superBtn = document.getElementById('superBtn');
+            const joystick = document.getElementById('joystick');
+            
+            // Установка размеров canvas
+            function setCanvasSize() {
+                canvas.width = canvas.offsetWidth;
+                canvas.height = canvas.offsetHeight;
+            }
+            setCanvasSize();
+            
+            // Игровые объекты
+            const player = {
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                radius: 20,
+                color: '#ff4655',
+                speed: 5,
+                dx: 0,
+                dy: 0
+            };
+            
+            const enemies = [];
+            const obstacles = [];
+            let selectedBrawler = 'shelly';
+            let gameMode = 'brawl';
+            
+            // Создание препятствий
+            function createObstacles() {
+                obstacles.length = 0;
+                for (let i = 0; i < 5; i++) {
+                    obstacles.push({
+                        x: 50 + Math.random() * (canvas.width - 100),
+                        y: 50 + Math.random() * (canvas.height - 100),
+                        width: 60 + Math.random() * 80,
+                        height: 60 + Math.random() * 80,
+                        color: '#0f3460'
+                    });
+                }
+            }
+            
+            // Создание врагов
+            function createEnemies() {
+                enemies.length = 0;
+                for (let i = 0; i < 3; i++) {
+                    enemies.push({
+                        x: 50 + Math.random() * (canvas.width - 100),
+                        y: 50 + Math.random() * (canvas.height - 100),
+                        radius: 20,
+                        color: '#ffcc00',
+                        speed: 2,
+                        dx: (Math.random() - 0.5) * 2,
+                        dy: (Math.random() - 0.5) * 2
+                    });
+                }
+            }
+            
+            // Отрисовка игрока
+            function drawPlayer() {
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius, 0, Math.PI * 2);
+                ctx.fillStyle = player.color;
+                ctx.fill();
+                ctx.closePath();
+                
+                // Отрисовка "глаз" для ориентира
+                ctx.beginPath();
+                ctx.arc(player.x - 7, player.y - 7, 5, 0, Math.PI * 2);
+                ctx.arc(player.x + 7, player.y - 7, 5, 0, Math.PI * 2);
+                ctx.fillStyle = 'white';
+                ctx.fill();
+                ctx.closePath();
+                
+                // Имя бравлера под игроком
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(getBrawlerName(selectedBrawler), player.x, player.y + player.radius + 15);
+            }
+            
+            function getBrawlerName(brawler) {
+                const names = {
+                    'shelly': 'Шелли',
+                    'colt': 'Кольт',
+                    'nita': 'Нита',
+                    'bull': 'Булл',
+                    'jessie': 'Джесси',
+                    'brock': 'Брок'
+                };
+                return names[brawler] || 'Бравлер';
+            }
+            
+            // Отрисовка врагов
+            function drawEnemies() {
+                enemies.forEach(enemy => {
+                    ctx.beginPath();
+                    ctx.arc(enemy.x, enemy.y, enemy.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = enemy.color;
+                    ctx.fill();
+                    ctx.closePath();
+                    
+                    // Отрисовка "глаз" для врагов
+                    ctx.beginPath();
+                    ctx.arc(enemy.x - 7, enemy.y - 7, 5, 0, Math.PI * 2);
+                    ctx.arc(enemy.x + 7, enemy.y - 7, 5, 0, Math.PI * 2);
+                    ctx.fillStyle = 'white';
+                    ctx.fill();
+                    ctx.closePath();
+                });
+            }
+            
+            // Отрисовка препятствий
+            function drawObstacles() {
+                obstacles.forEach(obstacle => {
+                    ctx.fillStyle = obstacle.color;
+                    ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                    
+                    // Добавляем текстуру препятствиям
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                });
+            }
+            
+            // Обновление позиции игрока
+            function updatePlayer() {
+                player.x += player.dx;
+                player.y += player.dy;
+                
+                // Границы canvas
+                if (player.x - player.radius < 0) player.x = player.radius;
+                if (player.x + player.radius > canvas.width) player.x = canvas.width - player.radius;
+                if (player.y - player.radius < 0) player.y = player.radius;
+                if (player.y + player.radius > canvas.height) player.y = canvas.height - player.radius;
+                
+                // Проверка столкновений с препятствиями
+                obstacles.forEach(obstacle => {
+                    if (
+                        player.x + player.radius > obstacle.x &&
+                        player.x - player.radius < obstacle.x + obstacle.width &&
+                        player.y + player.radius > obstacle.y &&
+                        player.y - player.radius < obstacle.y + obstacle.height
+                    ) {
+                        // Отталкивание от препятствия
+                        if (player.dx > 0) player.x = obstacle.x - player.radius;
+                        if (player.dx < 0) player.x = obstacle.x + obstacle.width + player.radius;
+                        if (player.dy > 0) player.y = obstacle.y - player.radius;
+                        if (player.dy < 0) player.y = obstacle.y + obstacle.height + player.radius;
+                    }
+                });
+            }
+            
+            // Обновление позиции врагов
+            function updateEnemies() {
+                enemies.forEach(enemy => {
+                    enemy.x += enemy.dx;
+                    enemy.y += enemy.dy;
+                    
+                    // Отскок от границ
+                    if (enemy.x - enemy.radius < 0 || enemy.x + enemy.radius > canvas.width) {
+                        enemy.dx *= -1;
+                    }
+                    if (enemy.y - enemy.radius < 0 || enemy.y + enemy.radius > canvas.height) {
+                        enemy.dy *= -1;
+                    }
+                    
+                    // Отскок от препятствий
+                    obstacles.forEach(obstacle => {
+                        if (
+                            enemy.x + enemy.radius > obstacle.x &&
+                            enemy.x - enemy.radius < obstacle.x + obstacle.width &&
+                            enemy.y + enemy.radius > obstacle.y &&
+                            enemy.y - enemy.radius < obstacle.y + obstacle.height
+                        ) {
+                            enemy.dx *= -1;
+                            enemy.dy *= -1;
+                        }
+                    });
+                });
+            }
+            
+            // Основной игровой цикл
+            function gameLoop() {
+                // Очистка canvas
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Отрисовка фона
+                ctx.fillStyle = '#0d1b2a';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                // Отрисовка сетки для фона
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = 1;
+                
+                for (let x = 0; x < canvas.width; x += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, canvas.height);
+                    ctx.stroke();
+                }
+                
+                for (let y = 0; y < canvas.height; y += 50) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(canvas.width, y);
+                    ctx.stroke();
+                }
+                
+                // Отрисовка игровых объектов
+                drawObstacles();
+                drawPlayer();
+                drawEnemies();
+                
+                // Обновление позиций
+                updatePlayer();
+                updateEnemies();
+                
+                // Запуск следующего кадра
+                requestAnimationFrame(gameLoop);
+            }
+            
+            // Управление джойстиком
+            const joystickArea = document.querySelector('.joystick-area');
+            let isDragging = false;
+            
+            joystick.addEventListener('mousedown', startDrag);
+            document.addEventListener('mousemove', drag);
+            document.addEventListener('mouseup', stopDrag);
+            
+            joystick.addEventListener('touchstart', startDrag);
+            document.addEventListener('touchmove', drag);
+            document.addEventListener('touchend', stopDrag);
+            
+            function startDrag(e) {
+                isDragging = true;
+                e.preventDefault();
+            }
+            
+            function drag(e) {
+                if (!isDragging) return;
+                
+                const rect = joystickArea.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                let clientX, clientY;
+                
+                if (e.type.includes('touch')) {
+                    clientX = e.touches[0].clientX;
+                    clientY = e.touches[0].clientY;
+                } else {
+                    clientX = e.clientX;
+                    clientY = e.clientY;
+                }
+                
+                const deltaX = clientX - centerX;
+                const deltaY = clientY - centerY;
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                const maxDistance = rect.width / 2 - joystick.offsetWidth / 2;
+                
+                let moveX = deltaX;
+                let moveY = deltaY;
+                
+                if (distance > maxDistance) {
+                    moveX = (deltaX / distance) * maxDistance;
+                    moveY = (deltaY / distance) * maxDistance;
+                }
+                
+                joystick.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                
+                // Установка скорости игрока
+                player.dx = (moveX / maxDistance) * player.speed;
+                player.dy = (moveY / maxDistance) * player.speed;
+            }
+            
+            function stopDrag() {
+                isDragging = false;
+                joystick.style.transform = 'translate(0, 0)';
+                player.dx = 0;
+                player.dy = 0;
+            }
+            
+            // Кнопки атаки и супер-атаки
+            attackBtn.addEventListener('click', function() {
+                console.log('Атака!');
+                // Эффект атаки
+                this.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+                
+                // Визуальный эффект атаки на canvas
+                ctx.fillStyle = 'rgba(255, 70, 85, 0.5)';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius * 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Проверка попадания по врагам
+                enemies.forEach((enemy, index) => {
+                    const dx = player.x - enemy.x;
+                    const dy = player.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.radius + enemy.radius + 20) {
+                        // Враг получает урон
+                        enemies.splice(index, 1);
+                        
+                        // Добавляем нового врага через некоторое время
+                        setTimeout(() => {
+                            enemies.push({
+                                x: Math.random() * canvas.width,
+                                y: Math.random() * canvas.height,
+                                radius: 20,
+                                color: '#ffcc00',
+                                speed: 2,
+                                dx: (Math.random() - 0.5) * 2,
+                                dy: (Math.random() - 0.5) * 2
+                            });
+                        }, 2000);
+                    }
+                });
+            });
+            
+            superBtn.addEventListener('click', function() {
+                console.log('Супер атака!');
+                // Эффект супер-атаки
+                this.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 100);
+                
+                // Визуальный эффект супер-атаки на canvas
+                ctx.fillStyle = 'rgba(255, 204, 0, 0.5)';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y, player.radius * 4, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Убираем всех врагов в радиусе
+                enemies.forEach((enemy, index) => {
+                    const dx = player.x - enemy.x;
+                    const dy = player.y - enemy.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < player.radius * 4) {
+                        enemies.splice(index, 1);
+                        
+                        // Добавляем нового врага через некоторое время
+                        setTimeout(() => {
+                            enemies.push({
+                                x: Math.random() * canvas.width,
+                                y: Math.random() * canvas.height,
+                                radius: 20,
+                                color: '#ffcc00',
+                                speed: 2,
+                                dx: (Math.random() - 0.5) * 2,
+                                dy: (Math.random() - 0.5) * 2
+                            });
+                        }, 2000);
+                    }
+                });
+            });
+            
+            // Выбор бравлера
+            const brawlers = document.querySelectorAll('.brawler');
+            brawlers.forEach(brawler => {
+                brawler.addEventListener('click', function() {
+                    // Убираем выделение у всех бравлеров
+                    brawlers.forEach(b => b.classList.remove('selected'));
+                    
+                    // Выделяем выбранного бравлера
+                    this.classList.add('selected');
+                    
+                    // Меняем бравлера
+                    selectedBrawler = this.getAttribute('data-brawler');
+                    
+                    // Меняем цвет игрока в зависимости от бравлера
+                    const colors = {
+                        'shelly': '#ff4655',
+                        'colt': '#4CAF50',
+                        'nita': '#2196F3',
+                        'bull': '#FF9800',
+                        'jessie': '#9C27B0',
+                        'brock': '#795548'
+                    };
+                    player.color = colors[selectedBrawler] || '#ff4655';
+                    
+                    console.log('Выбран бравлер:', selectedBrawler);
+                });
+            });
+            
+            // Выбор режима игры
+            const gameModes = document.querySelectorAll('.game-mode');
+            gameModes.forEach(mode => {
+                mode.addEventListener('click', function() {
+                    // Убираем выделение у всех режимов
+                    gameModes.forEach(m => m.classList.remove('selected'));
+                    
+                    // Выделяем выбранный режим
+                    this.classList.add('selected');
+                    
+                    // Меняем режим игры
+                    gameMode = this.getAttribute('data-mode');
+                    
+                    // Меняем заголовок игры
+                    const modeName = this.querySelector('.mode-name').textContent;
+                    document.querySelector('.game-title').textContent = `Режим: ${modeName}`;
+                    
+                    console.log('Выбран режим:', gameMode);
+                    
+                    // Пересоздаем препятствия и врагов для нового режима
+                    createObstacles();
+                    createEnemies();
+                });
+            });
+            
+            // Инициализация игры
+            createObstacles();
+            createEnemies();
+            
+            // Запуск игрового цикла
+            gameLoop();
+            
+            // Обработка изменения размера окна
+            window.addEventListener('resize', function() {
+                setCanvasSize();
+                createObstacles();
+                createEnemies();
+            });
+        });
+        
+        // Функция для показа сообщений
+        function showMessage(text) {
+            const message = document.getElementById('gameMessage');
+            message.textContent = text;
+            message.style.display = 'block';
+            setTimeout(() => {
+                message.style.display = 'none';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
